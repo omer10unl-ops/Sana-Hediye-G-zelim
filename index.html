@@ -33,57 +33,6 @@
       z-index: 1;
     }
 
-    /* Açılış Ekranı */
-    #intro {
-      position: fixed;
-      inset: 0;
-      z-index: 10;
-      background: radial-gradient(circle at center, #0c1938 0%, #030712 85%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 24px;
-      transition: opacity 1.4s ease, visibility 1.4s ease;
-      cursor: pointer;
-    }
-
-    #intro.hide {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    .intro-text {
-      font-family: 'Cormorant Garamond', serif;
-      font-style: italic;
-      font-size: clamp(1.35rem, 4vw, 1.9rem);
-      color: #dbeafe;
-      margin-bottom: 26px;
-      text-shadow: 0 0 20px rgba(147, 197, 253, 0.35);
-    }
-
-    .open-btn {
-      padding: 15px 38px;
-      border-radius: 50px;
-      border: 1px solid rgba(253, 224, 71, 0.5);
-      background: rgba(253, 224, 71, 0.1);
-      color: #fef08a;
-      font-family: 'Montserrat', sans-serif;
-      font-size: 0.92rem;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      box-shadow: 0 0 25px rgba(253, 224, 71, 0.25);
-      animation: pulseGlow 2.2s infinite ease-in-out;
-    }
-
-    @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 20px rgba(253, 224, 71, 0.2); }
-      50% { box-shadow: 0 0 40px rgba(253, 224, 71, 0.55); }
-    }
-
-    /* Gökyüzündeki Yazı Alanı */
     #message-box {
       position: fixed;
       top: 7%;
@@ -169,17 +118,12 @@
 </head>
 <body>
 
-  <div id="intro">
-    <p class="intro-text">Yeni yıla girerken senin için hazırladığım geceye hoş geldin...</p>
-    <button class="open-btn">Başlamak İçin Dokun ✨</button>
-  </div>
-
   <canvas id="world"></canvas>
 
   <div id="message-box">
-    <p class="msg-line" data-delay="2200">Birlikte olgunlaşıp, birbirimize olan sevgiyi ve bağı asla koparmamak dileği ile...</p>
-    <p class="msg-line" data-delay="6200">Yeni yılın kutlu ve mutlu olsun</p>
-    <p class="msg-line ecem-title" data-delay="9800">ECEMİM <span class="heart-icon">❤️</span></p>
+    <p class="msg-line" data-delay="1800">Birlikte olgunlaşıp, birbirimize olan sevgiyi ve bağı asla koparmamak dileği ile...</p>
+    <p class="msg-line" data-delay="5500">Yeni yılın kutlu ve mutlu olsun</p>
+    <p class="msg-line ecem-title" data-delay="9000">ECEMİM <span class="heart-icon">❤️</span></p>
   </div>
 
   <div id="tap-hint">Gökyüzüne dokunarak yeni havai fişekler patlatabilirsin 🎆</div>
@@ -187,23 +131,20 @@
   <script>
     const canvas = document.getElementById('world');
     const ctx = canvas.getContext('2d');
-    const intro = document.getElementById('intro');
     const tapHint = document.getElementById('tap-hint');
 
     let w, h, horizonY, cx;
-    let started = false;
     let time = 0;
 
     function resize() {
       w = canvas.width = window.innerWidth;
       h = canvas.height = window.innerHeight;
-      horizonY = h * 0.62; // Göl ufuk çizgisi
+      horizonY = h * 0.62;
       cx = w * 0.5;
     }
     window.addEventListener('resize', resize);
     resize();
 
-    // Yıldızlar
     const stars = Array.from({ length: 110 }, () => ({
       x: Math.random() * w,
       y: Math.random() * (h * 0.6),
@@ -212,7 +153,6 @@
       speed: Math.random() * 0.03 + 0.01
     }));
 
-    // Kar taneleri
     const snow = Array.from({ length: 65 }, () => ({
       x: Math.random() * w,
       y: Math.random() * h,
@@ -222,10 +162,9 @@
       alpha: Math.random() * 0.6 + 0.2
     }));
 
-    // Çam ağacı üzerindeki süs ışıkları
     const treeLights = [];
     for (let i = 0; i < 42; i++) {
-      const level = Math.random(); // 0 (tepe) -> 1 (taban)
+      const level = Math.random();
       const spread = (Math.random() - 0.5) * 2 * level;
       const colors = ['#fde047', '#fb7185', '#38bdf8', '#4ade80', '#f472b6', '#ffffff'];
       treeLights.push({
@@ -236,7 +175,6 @@
       });
     }
 
-    // Havai fişek sistemi
     const rockets = [];
     const sparks = [];
     const fireworkColors = [
@@ -284,27 +222,20 @@
       }
     }
 
-    // Başlatma
-    intro.addEventListener('click', () => {
-      if (started) return;
-      started = true;
-      intro.classList.add('hide');
-
+    // Sayfa açılır açılmaz otomatik başlat
+    window.addEventListener('DOMContentLoaded', () => {
       document.querySelectorAll('.msg-line').forEach((el) => {
         const delay = parseInt(el.getAttribute('data-delay'), 10);
         setTimeout(() => el.classList.add('visible'), delay);
       });
 
-      // Açılışta arka arkaya kutlama fişekleri
-      setTimeout(() => launchFirework(cx - w * 0.18, h * 0.24), 600);
-      setTimeout(() => launchFirework(cx + w * 0.18, h * 0.22), 1100);
-      setTimeout(() => launchFirework(cx, h * 0.18), 1600);
-
-      setTimeout(() => tapHint.classList.add('visible'), 12000);
+      setTimeout(() => launchFirework(cx - w * 0.18, h * 0.24), 500);
+      setTimeout(() => launchFirework(cx + w * 0.18, h * 0.22), 1000);
+      setTimeout(() => launchFirework(cx, h * 0.18), 1500);
+      setTimeout(() => tapHint.classList.add('visible'), 11000);
     });
 
     window.addEventListener('pointerdown', (e) => {
-      if (!started) return;
       if (e.clientY < horizonY) {
         launchFirework(e.clientX, e.clientY);
       } else {
@@ -312,7 +243,6 @@
       }
     });
 
-    // Zarif Kuğu Çizimi (Hem gerçek hem su yansıması destekli)
     function drawSwan(x, y, scale, dir, isReflection) {
       ctx.save();
       ctx.translate(x, y);
@@ -324,7 +254,6 @@
         ctx.globalAlpha = 0.96;
       }
 
-      // Kuğu gövdesi
       const bodyGrad = ctx.createLinearGradient(-25, -15, 25, 5);
       bodyGrad.addColorStop(0, '#e2e8f0');
       bodyGrad.addColorStop(0.5, '#ffffff');
@@ -337,8 +266,75 @@
       ctx.bezierCurveTo(14, 5, -18, 5, -26, 0);
       ctx.fill();
 
-      // Zarif kanat detayı
       ctx.fillStyle = 'rgba(241, 245, 249, 0.9)';
       ctx.beginPath();
       ctx.moveTo(-18, -3);
       ctx.bezierCurveTo(-10, -18, 8, -14, 14, -4);
+      ctx.bezierCurveTo(4, -2, -10, -1, -18, -3);
+      ctx.fill();
+
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 4.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(16, -4);
+      ctx.bezierCurveTo(26, -16, 15, -34, 25, -36);
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(26, -36, 3.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#fb923c';
+      ctx.beginPath();
+      ctx.moveTo(28.5, -36.5);
+      ctx.lineTo(34, -34.5);
+      ctx.lineTo(28.5, -34);
+      ctx.closePath();
+      ctx.fill();
+
+      if (!isReflection) {
+        ctx.strokeStyle = 'rgba(186, 230, 253, 0.25)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.ellipse(0, 3, 32 + Math.sin(time * 3) * 3, 3.5, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    function drawIslandAndTree(isReflection) {
+      const treeHeight = Math.min(w, h) * 0.29;
+      const treeWidth = treeHeight * 0.62;
+      const baseY = horizonY + 18;
+
+      ctx.save();
+      ctx.translate(cx, baseY);
+      if (isReflection) {
+        ctx.scale(1, -0.62);
+        ctx.globalAlpha = 0.26;
+      }
+
+      const islandGrad = ctx.createRadialGradient(0, 2, 5, 0, 4, treeWidth * 0.9);
+      islandGrad.addColorStop(0, '#e2e8f0');
+      islandGrad.addColorStop(0.6, '#64748b');
+      islandGrad.addColorStop(1, '#1e293b');
+      ctx.fillStyle = islandGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, 4, treeWidth * 0.85, 11, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#3f2312';
+      ctx.fillRect(-treeWidth * 0.07, -treeHeight * 0.12, treeWidth * 0.14, treeHeight * 0.14);
+
+      const tiers = 4;
+      for (let i = 0; i < tiers; i++) {
+        const topY = -treeHeight * (0.95 - i * 0.17);
+        const botY = -treeHeight * (0.52 - i * 0.14);
+        const halfW = treeWidth * (0.24 + i * 0.14);
+
+        const leafGrad = ctx.createLinearGradient(0, topY, 0, botY);
+        leafGrad.addColorStop(0, '#15803d');
+        leafGrad.addColorStop(0.7, '#065f46');
